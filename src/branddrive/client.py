@@ -2,8 +2,12 @@ from __future__ import annotations
 
 from typing import Optional, Any
 
-from branddrive.config import settings
-from branddrive.exceptions import handle_api_exception, InvalidAPIKeyException, InvalidBaseURLException
+from .config import settings
+from .exceptions import handle_api_exception, InvalidAPIKeyException, InvalidBaseURLException
+from ..resources import Customer, Invoice, Product
+from ..protocols.customers import _CustomerAPI
+from ..protocols.invoices import _InvoiceAPI
+from ..protocols.products import _ProductAPI
 
 import httpx
 import time
@@ -64,6 +68,9 @@ class BrandDriveClient:
 
         self._httpx = client._client()
         self._max_retries = max_retries
+        self.customers: _CustomerAPI = Customer(self._httpx)
+        self.invoices: _InvoiceAPI = Invoice(self._httpx)
+        self.products: _ProductAPI = Product(self._httpx)
 
 
     def request(self, method: str, path: str, **kwargs) -> Any:
