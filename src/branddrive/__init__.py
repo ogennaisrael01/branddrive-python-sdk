@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING, Any
 
-version = '0.1.0'
+version = '0.1.1'
 if TYPE_CHECKING:
     from .client import BrandDriveClient
     from .exceptions import APIException, InvalidAPIKeyException, InvalidBaseURLException
