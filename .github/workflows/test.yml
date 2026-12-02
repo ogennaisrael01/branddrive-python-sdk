@@ -17,7 +17,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install and upgrade pip
-        run: python -m pip install -- upgrade pip build
+        run: python -m pip install --upgrade pip build
       - name: Install dependencies
         run: python -m pip install -e ".[dev]"
       - name: "Test resources"
