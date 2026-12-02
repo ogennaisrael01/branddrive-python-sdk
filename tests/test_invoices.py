@@ -3,9 +3,9 @@ from unittest.mock import Mock
 import httpx
 import pytest
 
-from datetime import date
+from datetime import date, timedelta
 
-from src.resources.invoices import (
+from branddrive.resources.invoices import (
     Invoice,
     InvoiceCreate,
     InvoiceCreateSend,
@@ -13,7 +13,7 @@ from src.resources.invoices import (
     RecurringScheduleCreate,
     RecurringScheduleUpdate,
 )
-from src.resources.products import ProcurementData, UpdateProcurementData
+from branddrive.dataclasses.products import ProcurementData, UpdateProcurementData
 
 
 @pytest.fixture
@@ -135,6 +135,30 @@ class TestInvoicePayloads:
         assert payload["dueAt"] == "2026-12-27"
         assert payload["customerId"] == 3
         assert payload["procurements"] == [procurement.to_dict()]
+
+    def test_invoice_payload_omits_none_but_keeps_empty_values(self):
+        data = InvoiceCreate(
+            branch_id=1,
+            issued_at=date(2026, 11, 27),
+            due_at=date(2026, 12, 27),
+            currency="NGN",
+            customer_id=3,
+            invoice_name="November invoice",
+            procurements=[],
+            payment_methods=[],
+        )
+
+        payload = data.to_dict()
+
+        assert payload["procurements"] == []
+        assert payload["paymentMethods"] == []
+        assert "description" not in payload
+        assert "SONumber" not in payload
+
+    def test_invoice_create_send_omits_none_and_keeps_false(self):
+        payload = InvoiceCreateSend(branch_id=1).to_dict()
+
+        assert payload == {"branchId": 1, "send": False}
 
     def test_update_procurement_serializes_only_supplied_fields(self):
         data = UpdateProcurementData(
@@ -287,16 +311,18 @@ class TestInvoiceOperations:
     def test_recurring_schedule_operations(self, invoice_and_client):
         invoice, client = invoice_and_client
         client.request.return_value = make_response(200)
+        start_date = date.today() + timedelta(days=30)
+        end_date = date.today() + timedelta(days=395)
         create = RecurringScheduleCreate(
-            start_date=date(2026, 12, 1),
-            end_date=date(2027, 12, 1),
+            start_date=start_date,
+            end_date=end_date,
             frequency="MONTHLY",
         )
         update = RecurringScheduleUpdate(
-            start_date=date(2026, 12, 1),
-            end_date=date(2027, 12, 1),
+            start_date=start_date,
+            end_date=end_date,
             frequency="MONTHLY",
-            specifically_on=date(2026, 12, 15),
+            specifically_on=start_date + timedelta(days=14),
         )
 
         invoice.create_recurring_schedule(123, create)

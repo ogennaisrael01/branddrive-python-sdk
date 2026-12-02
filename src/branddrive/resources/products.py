@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ..branddrive.exceptions import handle_api_exception
+from ..exceptions import handle_api_exception
 from ..dataclasses.products import (
     ProductDistributionCreate,
     ProductDistributionUpdate,
@@ -8,7 +8,7 @@ from ..dataclasses.products import (
     UpdateProductData,
     ProductVariationCreate,
     ProductCategoryCreate,
-    ProductCategoryUpdate
+    ProductCategoryUpdate,
 )
 from ..protocols.products import (
     _DistributionAPI,
@@ -16,7 +16,7 @@ from ..protocols.products import (
     _PricingDistributionAPI,
     _SingleProductAPI,
     _VariationAPI,
-    _CategoryAPI
+    _CategoryAPI,
 )
 
 from urllib.parse import quote
@@ -208,7 +208,8 @@ class Single:
         if not isinstance(variable_name, str) or not variable_name.strip():
             raise ValueError("variable_name must be a non-empty string")
 
-        encoded_name = quote(variable_name.strip(), safe="")
+        normalized_name = variable_name.strip().replace(" / ", " /")
+        encoded_name = quote(normalized_name, safe="")
         response = self.client.request(
             "GET",
             f"/api/v1/product/variable/{encoded_name}",

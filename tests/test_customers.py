@@ -3,8 +3,8 @@ from unittest.mock import Mock
 import httpx
 import pytest
 
-from src.branddrive.exceptions import APIException
-from src.resources import Customer, CustomerData, UpdateCustomerData
+from branddrive.exceptions import APIException
+from branddrive.resources import Customer, CustomerData, UpdateCustomerData
 
 
 @pytest.fixture
@@ -53,7 +53,7 @@ class TestCustomerData:
             "birthMonth": 6,
         }
 
-    def test_to_dict_keeps_unspecified_optional_fields_as_none(self):
+    def test_to_dict_omits_unspecified_optional_fields(self):
         data = CustomerData(
             first_name="Amina",
             branch_id=2,
@@ -65,8 +65,21 @@ class TestCustomerData:
 
         assert result["firstname"] == "Amina"
         assert result["branchId"] == 2
-        assert result["lastname"] is None
-        assert result["email"] is None
+        assert "lastname" not in result
+        assert "email" not in result
+
+    def test_to_dict_preserves_explicit_falsey_values(self):
+        data = CustomerData(
+            first_name="Amina",
+            branch_id=0,
+            birth_day=0,
+            birth_month=0,
+            email="",
+        )
+
+        assert data.to_dict()["branchId"] == 0
+        assert data.to_dict()["birthDay"] == 0
+        assert data.to_dict()["email"] == ""
 
 
 class TestUpdateCustomerData:

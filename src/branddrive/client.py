@@ -4,10 +4,30 @@ from typing import Optional, Any
 
 from .config import settings
 from .exceptions import handle_api_exception, InvalidAPIKeyException, InvalidBaseURLException
-from ..resources import Customer, Invoice, Product
-from ..protocols.customers import _CustomerAPI
-from ..protocols.invoices import _InvoiceAPI
-from ..protocols.products import _ProductAPI
+from .resources import (
+    Customer,
+    Expense,
+    Invoice,
+    Product,
+    POS,
+    PurchaseOrder,
+    Service,
+    Vendor,
+    Wallet,
+    PaymentLink,
+    Analytics,
+)
+from .protocols.customers import _CustomerAPI
+from .protocols.invoices import _InvoiceAPI
+from .protocols.products import _ProductAPI
+from .protocols.pos import _POSAPI
+from .protocols.services import _ServiceAPI
+from .protocols.vendors import _VendorAPI
+from .protocols.purchase_orders import _PurchaseOrderAPI
+from .protocols.expenses import _ExpenseAPI
+from .protocols.wallets import _WalletAPI
+from .protocols.payment_links import _PaymentLinkAPI
+from .protocols.analytics import _AnalyticsAPI
 
 import httpx
 import time
@@ -39,7 +59,6 @@ class Client:
             headers={
                 "Authorization": f"Bearer {self.api_key}",
                 "Accept": "application/json",
-                "Content-Type": "application/json",
             },
             timeout=self.timeout,
             limits=httpx.Limits(max_keepalive_connections=5, max_connections=10),
@@ -71,7 +90,24 @@ class BrandDriveClient:
         self.customers: _CustomerAPI = Customer(self._httpx)
         self.invoices: _InvoiceAPI = Invoice(self._httpx)
         self.products: _ProductAPI = Product(self._httpx)
+        self.pos: _POSAPI = POS(self._httpx)
+        self.services: _ServiceAPI = Service(self._httpx)
+        self.vendors: _VendorAPI = Vendor(self._httpx)
+        self.purchase_orders: _PurchaseOrderAPI = PurchaseOrder(self._httpx)
+        self.expenses: _ExpenseAPI = Expense(self._httpx)
+        self.wallets: _WalletAPI = Wallet(self._httpx)
+        self.payment_links: _PaymentLinkAPI = PaymentLink(self._httpx)
+        self.analytics: _AnalyticsAPI = Analytics(self._httpx)
 
+    def __enter__(self) -> "BrandDriveClient":
+        return self
+
+    def __exit__(self, exc_type, exc, tb) -> None:
+        self.close()
+
+    def close(self) -> None:
+        """Close the underlying HTTP connection pool."""
+        self._httpx.close()
 
     def request(self, method: str, path: str, **kwargs) -> Any:
         """Send a request to the BrandDrive API with retry logic."""

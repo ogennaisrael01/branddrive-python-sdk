@@ -8,8 +8,8 @@ from ..dataclasses.products import (
     SingleProductCreate,
     UpdateProductData,
     ProductVariationCreate,
-    ProductCategoryUpdate, 
-    ProductCategoryCreate
+    ProductCategoryUpdate,
+    ProductCategoryCreate,
 )
 
 

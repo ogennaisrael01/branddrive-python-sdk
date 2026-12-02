@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Optional, Any
 from dataclasses import dataclass
 
+from ._utils import omit_none
+
 @dataclass
 class ProcurementData:
     """A product procurement associated with an invoice."""
@@ -15,14 +17,14 @@ class ProcurementData:
     tax: int = 0
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        return omit_none({
             "productId": self.product_id,
             "description": self.description,
             "price": self.price,
             "quantity": self.quantity,
             "isTaxAdded": self.is_tax_added,
             "tax": self.tax,
-        }
+        })
 
 
 @dataclass
@@ -37,20 +39,14 @@ class UpdateProcurementData:
     tax: Optional[int] = None
 
     def to_dict(self) -> dict[str, Any]:
-        payload: dict[str, Any] = {}
-        optional_fields = (
-            ("product_id", "productId"),
-            ("description", "description"),
-            ("price", "price"),
-            ("quantity", "quantity"),
-            ("is_tax_added", "isTaxAdded"),
-            ("tax", "tax"),
-        )
-        for attribute, key in optional_fields:
-            value = getattr(self, attribute)
-            if value is not None:
-                payload[key] = value
-        return payload
+        return omit_none({
+            "productId": self.product_id,
+            "description": self.description,
+            "price": self.price,
+            "quantity": self.quantity,
+            "isTaxAdded": self.is_tax_added,
+            "tax": self.tax,
+        })
 
 
 @dataclass
@@ -62,12 +58,12 @@ class SingleProductCreate:
     selling_price: int
     cost_price: int
     branch_id: int
-    product_type: str = "LAMBO"
+    product_type: str = "SINGLE"
     description: Optional[str] = None
     type: str = "SINGLE"
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        return omit_none({
             "type": self.type,
             "productType": self.product_type,
             "name": self.name,
@@ -76,7 +72,7 @@ class SingleProductCreate:
             "sellingPrice": self.selling_price,
             "costPrice": self.cost_price,
             "branchId": self.branch_id,
-        }
+        })
 
 
 @dataclass
@@ -91,20 +87,14 @@ class UpdateProductData:
     markup: Optional[int] = None
 
     def to_dict(self) -> dict[str, Any]:
-        payload: dict[str, Any] = {}
-        optional_fields = (
-            ("description", "description"),
-            ("stock", "stock"),
-            ("name", "name"),
-            ("minimum_stock_alert", "minimumStockAlert"),
-            ("selling_price", "sellingPrice"),
-            ("markup", "markup"),
-        )
-        for attribute, key in optional_fields:
-            value = getattr(self, attribute)
-            if value is not None:
-                payload[key] = value
-        return payload
+        return omit_none({
+            "description": self.description,
+            "stock": self.stock,
+            "name": self.name,
+            "minimumStockAlert": self.minimum_stock_alert,
+            "sellingPrice": self.selling_price,
+            "markup": self.markup,
+        })
 
 @dataclass
 class ProductDistributionCreate:
@@ -117,36 +107,28 @@ class ProductDistributionCreate:
 
     def to_dict(self) -> dict[str, Any]:
 
-        return  {
+        return omit_none({
             "damagedStock": self.damaged_stock,
             "healthStock": self.health_stock,
             "expiredStock": self.expired_stock,
             "returnedStock": self.returned_stock,
             "branchId": self.branch_id,
             "discount": self.discount
-        }
+        })
 
 @dataclass
 class ProductDistributionUpdate(ProductDistributionCreate):
     id: int = 1
 
     def to_dict(self) -> dict[str, Any]:
-        payload: dict[str, Any] = {}
-        optional_fields = (
-            ("damagedStock", "damaged_stock"),
-            ("healthStock", "health_stock"),
-           ( "expiredStock",  "expired_stock") ,
-            ("returnedStock", "returned_stock"),
-            ("branchId", "branch_id"),
-            ("discount", "discount")
-        )
-
-        for attribute, key in optional_fields:
-            value = getattr(self, key, None)
-            if value is not None:
-                payload[attribute] = value
-
-        return payload
+        return omit_none({
+            "damagedStock": self.damaged_stock,
+            "healthStock": self.health_stock,
+            "expiredStock": self.expired_stock,
+            "returnedStock": self.returned_stock,
+            "branchId": self.branch_id,
+            "discount": self.discount,
+        })
 
 @dataclass
 class ProductVariationCreate:
@@ -155,11 +137,11 @@ class ProductVariationCreate:
     stock: Optional[int] = 0
 
     def to_dict(self) -> dict[str, str | int | None]:
-        return {
+        return omit_none({
             "amount": self.amount,
             "name": self.name,
-            "stock": self.stock
-        }
+            "stock": self.stock,
+        })
 
 @dataclass
 class ProductCategoryCreate:
@@ -167,10 +149,10 @@ class ProductCategoryCreate:
     description: str
 
     def to_dict(self) -> dict[str, str]:
-        return {
+        return omit_none({
             "name": self.name,
-            "description": self.description
-        }
+            "description": self.description,
+        })
 
 @dataclass
 class ProductCategoryUpdate:
@@ -178,11 +160,7 @@ class ProductCategoryUpdate:
     description: Optional[str] = None
 
     def to_dict(self) -> dict[str, str]:
-        payload: dict[str, str] = {}
-        optional_fields = ["name", "description"]
-        for key in optional_fields:
-            value = getattr(self, key)
-            if value is not None:
-                payload[key] = value
-
-        return payload
+        return omit_none({
+            "name": self.name,
+            "description": self.description,
+        })

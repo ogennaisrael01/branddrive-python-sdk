@@ -6,7 +6,7 @@ from urllib.parse import quote
 
 import httpx
 
-from ..branddrive.exceptions import handle_api_exception
+from ..exceptions import handle_api_exception
 from ..dataclasses.invoices import (
     InvoiceCreate,
     InvoiceCreateSend,

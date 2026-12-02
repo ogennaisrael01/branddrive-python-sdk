@@ -3,10 +3,12 @@ from unittest.mock import Mock
 import httpx
 import pytest
 
-from src.branddrive.exceptions import APIException
-from src.resources.products import (
+from branddrive.exceptions import APIException
+from branddrive.resources.products import (
     Product,
     PricingDistribution,
+    ProductDistributionCreate,
+    ProductVariationCreate,
     SingleProductCreate,
     UpdateProductData,
 )
@@ -61,6 +63,27 @@ class TestUpdateProductData:
             "stock": 50,
             "sellingPrice": 550,
         }
+
+    def test_to_dict_omits_none_and_keeps_falsey_values(self):
+        data = UpdateProductData(stock=0, description="")
+
+        assert data.to_dict() == {"description": "", "stock": 0}
+
+
+def test_optional_product_dataclasses_omit_none_values():
+    assert ProductDistributionCreate(
+        damaged_stock=None,
+        health_stock=0,
+        expired_stock=None,
+        returned_stock=None,
+        branch_id=0,
+        discount=None,
+    ).to_dict() == {"healthStock": 0, "branchId": 0}
+    assert ProductVariationCreate(
+        amount=0,
+        name=None,
+        stock=None,
+    ).to_dict() == {"amount": 0}
 
 
 class TestSingleProduct:

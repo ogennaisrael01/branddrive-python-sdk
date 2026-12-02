@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Optional
 
+from ._utils import omit_none
+
 
 @dataclass
 class CustomerData:
@@ -22,7 +24,7 @@ class CustomerData:
     city_id: Optional[int] = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        return omit_none({
             "firstname": self.first_name,
             "lastname": self.last_name,
             "company": self.company_name,
@@ -35,7 +37,7 @@ class CustomerData:
             "branchId": self.branch_id,
             "birthDay": self.birth_day,
             "birthMonth": self.birth_month,
-        }
+        })
 
 
 @dataclass
@@ -52,19 +54,13 @@ class UpdateCustomerData:
     address: Optional[str] = None
 
     def to_dict(self) -> dict[str, Any]:
-        payload: dict[str, Any] = {}
-        optional_fields = (
-            ("firstname", "firstname"),
-            ("lastname", "lastname"),
-            ("birth_day", "birthDay"),
-            ("birth_month", "birthMonth"),
-            ("email", "email"),
-            ("company_name", "company"),
-            ("phone", "phoneNumber"),
-            ("address", "address"),
-        )
-        for attribute, key in optional_fields:
-            value = getattr(self, attribute)
-            if value is not None:
-                payload[key] = value
-        return payload
+        return omit_none({
+            "firstname": self.firstname,
+            "lastname": self.lastname,
+            "birthDay": self.birth_day,
+            "birthMonth": self.birth_month,
+            "email": self.email,
+            "company": self.company_name,
+            "phoneNumber": self.phone,
+            "address": self.address,
+        })

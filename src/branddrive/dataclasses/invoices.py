@@ -2,22 +2,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import date
-from typing import Any, Iterable, Optional
+from typing import Any, Optional
 
 from .products import ProcurementData
+from .pos import _serialize_procurements
+from ._utils import omit_none
 
 
 def _iso_date(value: Optional[date]) -> Optional[str]:
     return value.isoformat() if value is not None else None
-
-
-def _serialize_procurements(
-    procurements: Optional[Iterable[ProcurementData]],
-) -> Optional[list[dict[str, Any]]]:
-    if procurements is None:
-        return None
-    return [procurement.to_dict() for procurement in procurements]
-
 
 @dataclass
 class InvoiceCreate:
@@ -35,7 +28,7 @@ class InvoiceCreate:
     payment_methods: Optional[list[str]] = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        payload: dict[str, Any] = {
             "branchId": self.branch_id,
             "issuedAt": _iso_date(self.issued_at),
             "dueAt": _iso_date(self.due_at),
@@ -47,7 +40,7 @@ class InvoiceCreate:
             "SONumber": self.SO_number,
             "paymentMethods": self.payment_methods,
         }
-
+        return omit_none(payload)
 
 @dataclass
 class InvoiceCreateSend:
@@ -68,7 +61,7 @@ class InvoiceCreateSend:
     total_amount_due: Optional[int] = None
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        return omit_none({
             "branchId": self.branch_id,
             "send": self.send,
             "issuedAt": _iso_date(self.issued_at),
@@ -82,7 +75,7 @@ class InvoiceCreateSend:
             "paymentMethods": self.payment_methods,
             "discount": self.discount,
             "totalAmountDue": self.total_amount_due,
-        }
+        })
 
 
 @dataclass
@@ -94,8 +87,10 @@ class InvoiceUpdate(InvoiceCreateSend):
 
     def to_dict(self) -> dict[str, Any]:
         payload = super().to_dict()
-        payload["status"] = self.status
-        payload["invoiceNumber"] = self.invoice_number
+        payload.update(omit_none({
+            "status": self.status,
+            "invoiceNumber": self.invoice_number,
+        }))
         return payload
 
 
@@ -113,10 +108,9 @@ class RecurringScheduleCreate:
             "startDate": _iso_date(self.start_date),
             "endDate": _iso_date(self.end_date),
             "frequency": self.frequency,
+            "specificallyOn": _iso_date(self.specifically_on),
         }
-        if self.specifically_on is not None:
-            payload["specificallyOn"] = _iso_date(self.specifically_on)
-        return payload
+        return omit_none(payload)
 
 
 @dataclass
@@ -129,9 +123,9 @@ class RecurringScheduleUpdate:
     specifically_on: date
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        return omit_none({
             "startDate": _iso_date(self.start_date),
             "endDate": _iso_date(self.end_date),
             "frequency": self.frequency,
             "specificallyOn": _iso_date(self.specifically_on),
-        }
+        })
